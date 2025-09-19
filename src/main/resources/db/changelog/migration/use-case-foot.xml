@@ -1,0 +1,95 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.6.xsd">
+
+    <!-- Create player table -->
+    <changeSet author="m.avenoso" id="create-table-player">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="player" />
+            </not>
+        </preConditions>
+        <createTable tableName="player">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_player" />
+            </column>
+            <column name="name" type="VARCHAR(255)" />
+            <column name="position" type="VARCHAR(100)" />
+        </createTable>
+    </changeSet>
+
+    <!-- Create team table -->
+    <changeSet author="m.avenoso" id="create-table-team">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="team" />
+            </not>
+        </preConditions>
+        <createTable tableName="team">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_team" />
+            </column>
+            <column name="name" type="VARCHAR(255)" />
+            <column name="acronym" type="VARCHAR(100)" />
+            <column name="budget" type="VARCHAR(100)" />
+        </createTable>
+    </changeSet>
+
+    <!-- Create join table player-team -->
+    <changeSet id="create-player-team-join-table" author="m.avenoso">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="player" />
+                <tableExists tableName="team" />
+                <not>
+                    <tableExists tableName="player_team" />
+                </not>
+            </and>
+        </preConditions>
+        <createTable tableName="player_team">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_player_team" />
+            </column>
+            <column name="player_id" type="BIGINT" />
+            <column name="team_id" type="BIGINT" />
+        </createTable>
+    </changeSet>
+
+    <!-- Add FK -->
+    <changeSet id="create-player-team-player-fk" author="m.avenoso">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <foreignKeyConstraintExists
+                        foreignKeyName="fk_player_team_player" />
+            </not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="player_team" baseColumnNames="player_id"
+                                 referencedTableName="player" referencedColumnNames="id"
+                                 constraintName="fk_player_team_player" />
+    </changeSet>
+    <changeSet id="create-player-team_team-fk" author="m.avenoso">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <foreignKeyConstraintExists
+                        foreignKeyName="fk_player_team_team" />
+            </not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="player_team" baseColumnNames="team_id"
+                                 referencedTableName="team" referencedColumnNames="id"
+                                 constraintName="fk_player_team_team" />
+    </changeSet>
+
+    <!-- Load data -->
+    <changeSet id="load-player-data" author="m.avenoso">
+        <loadData file="db/changelog/tables/player.csv" tableName="player" separator="," />
+    </changeSet>
+
+    <changeSet id="load-team-data" author="m.avenoso">
+        <loadData file="db/changelog/tables/team.csv" tableName="team" separator="," />
+    </changeSet>
+
+    <changeSet id="load-player-team-data" author="m.avenoso">
+        <loadData file="db/changelog/tables/player_team.csv" tableName="player_team" separator="," />
+    </changeSet>
+</databaseChangeLog>
